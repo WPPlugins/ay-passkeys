@@ -1,0 +1,13 @@
+<?php
+
+declare (strict_types=1);
+namespace AYPKVendor\Webauthn;
+
+use AYPKVendor\Symfony\Component\HttpFoundation\Request;
+interface FakeCredentialGenerator
+{
+    /**
+     * @return PublicKeyCredentialDescriptor[]
+     */
+    public function generate(Request $request, string $username): array;
+}

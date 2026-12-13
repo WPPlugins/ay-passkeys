@@ -1,0 +1,61 @@
+<?php
+
+declare (strict_types=1);
+namespace AYPKVendor\Webauthn;
+
+use function ord;
+use AYPKVendor\Webauthn\AuthenticationExtensions\AuthenticationExtensions;
+/**
+ * @see https://www.w3.org/TR/webauthn/#sec-authenticator-data
+ * @see https://www.w3.org/TR/webauthn/#flags
+ */
+class AuthenticatorData
+{
+    final public const FLAG_UP = 0b1;
+    final public const FLAG_RFU1 = 0b10;
+    final public const FLAG_UV = 0b100;
+    final public const FLAG_BE = 0b1000;
+    final public const FLAG_BS = 0b10000;
+    final public const FLAG_RFU2 = 0b100000;
+    final public const FLAG_AT = 0b1000000;
+    final public const FLAG_ED = 0b10000000;
+    public function __construct(public readonly string $authData, public readonly string $rpIdHash, public readonly string $flags, public readonly int $signCount, public readonly null|AttestedCredentialData $attestedCredentialData, public readonly null|AuthenticationExtensions $extensions)
+    {
+    }
+    public static function create(string $authData, string $rpIdHash, string $flags, int $signCount, null|AttestedCredentialData $attestedCredentialData = null, null|AuthenticationExtensions $extensions = null): self
+    {
+        return new self($authData, $rpIdHash, $flags, $signCount, $attestedCredentialData, $extensions);
+    }
+    public function isUserPresent(): bool
+    {
+        return 0 !== (ord($this->flags) & self::FLAG_UP);
+    }
+    public function isUserVerified(): bool
+    {
+        return 0 !== (ord($this->flags) & self::FLAG_UV);
+    }
+    public function isBackupEligible(): bool
+    {
+        return 0 !== (ord($this->flags) & self::FLAG_BE);
+    }
+    public function isBackedUp(): bool
+    {
+        return 0 !== (ord($this->flags) & self::FLAG_BS);
+    }
+    public function hasAttestedCredentialData(): bool
+    {
+        return 0 !== (ord($this->flags) & self::FLAG_AT);
+    }
+    public function hasExtensions(): bool
+    {
+        return 0 !== (ord($this->flags) & self::FLAG_ED);
+    }
+    public function getReservedForFutureUse1(): int
+    {
+        return ord($this->flags) & self::FLAG_RFU1;
+    }
+    public function getReservedForFutureUse2(): int
+    {
+        return ord($this->flags) & self::FLAG_RFU2;
+    }
+}
